@@ -61,9 +61,10 @@ img{display:block;max-width:100%}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 
 /* ===== VIDEO ===== */
-.video{background:#1d1a14;padding:0}
-.video .vbox{position:relative;width:100%;aspect-ratio:9/16;max-height:100svh;margin:0 auto}
+.video{background:#fdf5ed;padding:9cqw 4% 9cqw}
+.video .vbox{position:relative;width:100%;aspect-ratio:16/9;margin:0 auto;border-radius:2.5cqw;overflow:hidden;border:1.2cqw solid #fff;outline:1px solid #c9a75a;box-shadow:0 3cqw 8cqw rgba(60,50,20,.28);background:#000}
 .video video,.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;background:#000}
+.vsnd{position:absolute;left:50%;bottom:4cqw;transform:translateX(-50%);z-index:3;border:1px solid #d9b45a;background:rgba(59,72,21,.92);color:#fff6dc;font-family:inherit;font-weight:700;font-size:3.6cqw;letter-spacing:.12em;padding:2.4cqw 5cqw;border-radius:8cqw;cursor:pointer;white-space:nowrap}
 
 /* ===== FOTOS FIJAS ===== */
 .pwin{position:relative;height:92vh;height:92svh;clip-path:inset(0);-webkit-clip-path:inset(0);background:#2a2116}
@@ -284,7 +285,7 @@ img{display:block;max-width:100%}
 /* ===== CONFIGURACIÓN ===== */
 const WHATSAPP='573006779258';
 const MUSICA='y4-7fqaDj4c';
-const VIDEO=''; /* archivo .mp4 del repo (p. ej. 'video.mp4') o ID de YouTube. Vacío = sección oculta */
+const VIDEO='video.mp4'; /* archivo .mp4 del repo (p. ej. 'video.mp4') o ID de YouTube. Vacío = sección oculta */
 const FECHA=new Date('2027-01-30T19:00:00-05:00');
 const CIUDAD=''; /* p. ej. 'Riohacha, La Guajira' */
 const ITIN=[
@@ -361,7 +362,7 @@ paint();
 
 /* video */
 if(VIDEO){$('video').hidden=false;const vb=$('vbox');
- if(/\.(mp4|webm|mov)$/i.test(VIDEO)){vb.innerHTML=`<video id="vid" src="${VIDEO}" playsinline controls preload="metadata"></video>`;}
+ if(/\.(mp4|webm|mov)$/i.test(VIDEO)){vb.innerHTML=`<video id="vid" src="${VIDEO}" poster="video_poster.jpg" playsinline controls preload="auto"></video>`;}
  else{vb.innerHTML=`<iframe src="https://www.youtube.com/embed/${VIDEO}?rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Video de Margarita y Miguel"></iframe>`;}}
 
 /* música (YouTube) */
@@ -370,7 +371,12 @@ window.onYouTubeIframeAPIReady=function(){yt=new YT.Player('yt',{videoId:MUSICA,
 (function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);})();
 function playMusica(){if(!ytReady)return setTimeout(playMusica,300);try{yt.mute();yt.playVideo();setTimeout(()=>{yt.unMute();yt.setVolume(70);},250);sonando=true;$('mbtn').classList.add('show');}catch(_){}}
 function toggleMusica(){if(!yt)return;if(sonando){yt.pauseVideo();sonando=false;$('mIco').innerHTML='<path d="M8 5v14l11-7z"/>';}else{yt.playVideo();sonando=true;$('mIco').innerHTML='<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>';}}
-document.addEventListener('play',e=>{if(e.target.id==='vid'&&sonando){toggleMusica();}},true);
+let musicaAntes=false;
+document.addEventListener('play',e=>{if(e.target.id==='vid'){if(sonando){musicaAntes=true;toggleMusica();}}},true);
+document.addEventListener('ended',e=>{if(e.target.id==='vid'){if(!sonando){if(yt&&musicaAntes)toggleMusica();else playMusica();}}},true);
+function unlockVid(){const v=$('vid');if(!v)return;v.muted=true;const p=v.play();if(p&&p.then)p.then(()=>{v.pause();v.currentTime=0;v.muted=false;}).catch(()=>{v.muted=false;});}
+function iniciarVideo(){const v=$('vid');if(!v){playMusica();return;}v.muted=false;const p=v.play();
+ if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().then(()=>{const b=document.createElement('button');b.className='vsnd';b.type='button';b.textContent='🔊 TOCA PARA ACTIVAR EL SONIDO';b.onclick=()=>{v.muted=false;b.remove();};$('vbox').appendChild(b);}).catch(()=>playMusica());});}
 
 /* sonido toc toc */
 function toc(t0,ac){[0,0.38].forEach(dt=>{const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(150,t0+dt);o.frequency.exponentialRampToValueAtTime(60,t0+dt+.12);f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(0.0001,t0+dt);g.gain.exponentialRampToValueAtTime(0.9,t0+dt+.005);g.gain.exponentialRampToValueAtTime(0.0001,t0+dt+.16);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(t0+dt);o.stop(t0+dt+.2);});}
@@ -379,10 +385,10 @@ function toc(t0,ac){[0,0.38].forEach(dt=>{const o=ac.createOscillator(),g=ac.cre
 let abierto=false;
 function abrir(){if(abierto)return;abierto=true;const c=$('cover');
  try{const ac=new (window.AudioContext||window.webkitAudioContext)();toc(ac.currentTime+0.14,ac);}catch(_){}
- c.classList.add('knock');
+ c.classList.add('knock');unlockVid();
  setTimeout(()=>c.classList.add('open'),1250);
- setTimeout(()=>{c.classList.add('zoom');playMusica();},2700);
- setTimeout(()=>{c.classList.add('hide');document.body.classList.remove('lock');window.scrollTo(0,0);},4500);
+ setTimeout(()=>{c.classList.add('zoom');if(!VIDEO)playMusica();},2700);
+ setTimeout(()=>{c.classList.add('hide');document.body.classList.remove('lock');window.scrollTo(0,0);if(VIDEO)iniciarVideo();},4500);
  setTimeout(()=>{c.remove();},5600);}
 $('cover').addEventListener('click',e=>{if(!e.target.closest('.cbtn'))abrir();});
 
