@@ -155,6 +155,16 @@ img{display:block;max-width:100%}
 .lb button{position:absolute;border:0;background:none;color:#fff;font-size:40px;cursor:pointer;padding:10px 16px}
 .lb .x{top:8px;right:8px}.lb .p{left:2px;top:50%;transform:translateY(-50%)}.lb .n{right:2px;top:50%;transform:translateY(-50%)}
 
+/* ===== FRASE ===== */
+.frase{background:#fdf5ed;padding:2cqw 12% 13cqw;text-align:center;position:relative}
+.frase::before,.frase::after{content:"";position:absolute;top:-3.2cqw;bottom:3cqw;width:1px;background:#c49b47}
+.frase::before{left:2.6%}.frase::after{right:2.6%}
+.frase .gline{margin:0 0 6cqw}
+.frase .gline.b{margin:6cqw 0 0}
+.frase p{font-size:5.5cqw;font-style:italic;font-weight:500;line-height:1.5;color:var(--texto)}
+.frase p+p{margin-top:4cqw}
+.frase p.fin{color:var(--verde);font-weight:600}
+
 /* ===== MARCA ===== */
 .brand{background:#2f3a14;color:#f3e6c4;text-align:center;padding:7cqw 6% 8cqw}
 .brand p{font-size:3.4cqw;letter-spacing:.3em;opacity:.85}
@@ -259,6 +269,14 @@ img{display:block;max-width:100%}
       <button class="arr r" type="button" aria-label="Siguiente" onclick="go(1)">›</button>
     </div>
     <div class="dots" id="dots"></div>
+  </section>
+
+  <section class="frase" aria-label="Nuestra historia de amor">
+    <div class="gline rv"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg><i></i></div>
+    <p class="rv">Entre momentos inolvidables, respeto, complicidad y mucho amor, descubrimos que éramos justo lo que ambos estábamos buscando.</p>
+    <p class="rv">Dios fue tejiendo nuestra historia en silencio, paso a paso, hasta mostrarnos que nuestros corazones habían encontrado su lugar.</p>
+    <p class="rv fin">Hoy queremos elegirnos delante de Él y comenzar juntos el sueño más bonito de nuestras vidas: amarnos, caminar de la mano y construir un hogar donde Dios sea siempre el centro.</p>
+    <div class="gline b rv"><i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg><i></i></div>
   </section>
 
   <section class="sec" aria-label="Los esperamos">
