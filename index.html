@@ -158,6 +158,8 @@ img{display:block;max-width:100%}
 #mbtn{position:fixed;right:max(14px,calc(50vw - 266px));bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;width:48px;height:48px;border-radius:50%;border:1.5px solid #d9b45a;background:rgba(59,72,21,.92);color:#fff6dc;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #mbtn.show{display:flex}
 #mbtn svg{width:20px;height:20px}
+#mbtn.llama{width:auto;padding:0 18px;gap:8px;border-radius:30px;animation:pulse 1.6s ease-in-out infinite}
+#mbtn.llama::after{content:"TOCA PARA LA MÚSICA";font-family:inherit;font-weight:700;font-size:13px;letter-spacing:.12em}
 #yt{position:fixed;width:1px;height:1px;left:-10px;bottom:0;opacity:0;pointer-events:none}
 </style>
 </head>
@@ -372,10 +374,16 @@ let yt=null,ytReady=false,sonando=false;
 window.onYouTubeIframeAPIReady=function(){yt=new YT.Player('yt',{videoId:MUSICA,playerVars:{autoplay:0,controls:0,loop:1,playlist:MUSICA,playsinline:1},events:{onReady:()=>{ytReady=true;}}});};
 (function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);})();
 function playMusica(){if(!ytReady)return setTimeout(playMusica,300);try{yt.mute();yt.playVideo();setTimeout(()=>{yt.unMute();yt.setVolume(70);},250);sonando=true;$('mbtn').classList.add('show');}catch(_){}}
-function toggleMusica(){if(!yt)return;if(sonando){yt.pauseVideo();sonando=false;$('mIco').innerHTML='<path d="M8 5v14l11-7z"/>';}else{yt.playVideo();sonando=true;$('mIco').innerHTML='<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>';}}
+function toggleMusica(){if(!yt)return;$('mbtn').classList.remove('llama');if(sonando){yt.pauseVideo();sonando=false;$('mIco').innerHTML='<path d="M8 5v14l11-7z"/>';}else{try{yt.unMute();yt.setVolume(70);}catch(_){}yt.playVideo();sonando=true;$('mIco').innerHTML='<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>';}}
 let musicaAntes=false;
 document.addEventListener('play',e=>{if(e.target.id==='vid'){if(sonando){musicaAntes=true;toggleMusica();}}},true);
-document.addEventListener('ended',e=>{if(e.target.id==='vid'){if(!sonando){if(yt&&musicaAntes)toggleMusica();else playMusica();}}},true);
+let prep=false;
+function prepMusica(){if(!ytReady)return setTimeout(prepMusica,300);try{yt.mute();yt.playVideo();prep=true;}catch(_){}}
+function musicaFin(){if(sonando)return;if(!ytReady)return setTimeout(musicaFin,300);
+ try{yt.seekTo(0,true);yt.unMute();yt.setVolume(70);yt.playVideo();}catch(_){}
+ sonando=true;$('mbtn').classList.add('show');
+ setTimeout(()=>{try{if(yt.isMuted()||yt.getPlayerState()!==1){$('mbtn').classList.add('llama');sonando=false;$('mIco').innerHTML='<path d="M8 5v14l11-7z"/>';}}catch(_){}},1200);}
+document.addEventListener('ended',e=>{if(e.target.id==='vid')musicaFin();},true);
 function unlockVid(){const v=$('vid');if(!v)return;v.muted=true;const p=v.play();if(p&&p.then)p.then(()=>{v.pause();v.currentTime=0;v.muted=false;}).catch(()=>{v.muted=false;});}
 function iniciarVideo(){const v=$('vid');if(!v){playMusica();return;}v.muted=false;const p=v.play();
  if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().then(()=>{const b=document.createElement('button');b.className='vsnd';b.type='button';b.textContent='🔊 TOCA PARA ACTIVAR EL SONIDO';b.onclick=()=>{v.muted=false;b.remove();};$('vbox').appendChild(b);}).catch(()=>playMusica());});}
@@ -387,7 +395,7 @@ function toc(t0,ac){[0,0.38].forEach(dt=>{const o=ac.createOscillator(),g=ac.cre
 let abierto=false;
 function abrir(){if(abierto)return;abierto=true;const c=$('cover');
  try{const ac=new (window.AudioContext||window.webkitAudioContext)();toc(ac.currentTime+0.14,ac);}catch(_){}
- c.classList.add('knock');unlockVid();
+ c.classList.add('knock');unlockVid();if(VIDEO)prepMusica();
  setTimeout(()=>c.classList.add('open'),1250);
  setTimeout(()=>{c.classList.add('zoom');if(!VIDEO)playMusica();},2700);
  setTimeout(()=>{c.classList.add('hide');document.body.classList.remove('lock');window.scrollTo(0,0);if(VIDEO)iniciarVideo();},4500);
